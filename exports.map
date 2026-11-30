@@ -1,8 +1,8 @@
 {
 	global:
 		CreateInterface_MMS;
-        CreateInterface;
-        UnloadInterface_MMS;
+		CreateInterface;
+		UnloadInterface_MMS;
 	local:
 		*;
 };
