@@ -3,6 +3,7 @@
 		CreateInterface_MMS;
 		CreateInterface;
 		UnloadInterface_MMS;
+		LoadStripper;
 	local:
 		*;
 };
