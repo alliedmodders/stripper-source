@@ -151,6 +151,7 @@ class MMSConfig(object):
 						cxx.linkflags += ['-static-libgcc']
 					else:
 						cxx.linkflags += ['-lgcc_eh']
+					cxx.linkflags += ['-static-libstdc++']
 			elif cxx.like('msvc'):
 				cxx.defines += [
 					'_CRT_SECURE_NO_DEPRECATE',
