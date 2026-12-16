@@ -391,8 +391,7 @@ LevelInit_handler(IServerGameDLL *pServer, char const *pMapName, char const *pMa
 #if METAMOD_PLAPI_VERSION < 18
     RETURN_META_VALUE_NEWPARAMS(MRES_IGNORED, true, &IServerGameDLL::LevelInit, (pMapName, ents, c, d, e, f));
 #else
-    bool ret = g_HookLevelInit.CallOriginal(pServer, pMapName, ents, c, d, e, f);
-    return { KHook::Action::Supersede, ret };
+    return KHook::Recall(&IServerGameDLL::LevelInit, KHook::Return<bool>{ KHook::Action::Ignore, true }, pServer, pMapName, ents, c, d, e, f);
 #endif
 }
 
