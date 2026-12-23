@@ -71,11 +71,26 @@ parse_map(const char* map, const char* entities)
 		g_Stripper.ApplyFileFilter(path);
 	}
 
-	for (const char* pPart = map; *pPart++ != '\0';)
+	if (!stripper_game.map_config_exact_match())
 	{
-		pPart = strchrnul(pPart, '_');
-		stripper_game.path_format(path, sizeof(path), "%s/%s/maps/%.*s.cfg",
-			stripper_game.game_path, stripper_game.stripper_cfg_path, pPart - map, map);
+		for (const char* pPart = map; *pPart++ != '\0';)
+		{
+			pPart = strchrnul(pPart, '_');
+			stripper_game.path_format(path, sizeof(path), "%s/%s/maps/%.*s.cfg",
+				stripper_game.game_path, stripper_game.stripper_cfg_path, pPart - map, map);
+			fp = fopen(path, "rt");
+
+			if (fp)
+			{
+				fclose(fp);
+				g_Stripper.ApplyFileFilter(path);
+			}
+		}
+	}
+	else
+	{
+		stripper_game.path_format(path, sizeof(path), "%s/%s/maps/%s.cfg",
+			stripper_game.game_path, stripper_game.stripper_cfg_path, map);
 		fp = fopen(path, "rt");
 
 		if (fp)
