@@ -11,6 +11,7 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
+#include <filesystem>
 #if !defined(_WIN32)
 #include <strings.h>
 #endif
@@ -50,7 +51,6 @@ char *strchrnul(const char *str, int c)
 static const char*
 parse_map(const char* map, const char* entities)
 {
-	FILE* fp;
 	char path[256];
 
 	g_Stripper.SetEntityList(entities);
@@ -60,14 +60,12 @@ parse_map(const char* map, const char* entities)
 		"%s/%s/global_filters.cfg",
 		stripper_game.game_path,
 		stripper_game.stripper_cfg_path);
-	fp = fopen(path, "rt");
-	if (fp == NULL)
+	if (!std::filesystem::exists(path))
 	{
 		stripper_game.log_message("Could not find global filter file: %s", path);
 	}
 	else
 	{
-		fclose(fp);
 		g_Stripper.ApplyFileFilter(path);
 	}
 
@@ -78,11 +76,9 @@ parse_map(const char* map, const char* entities)
 			pPart = strchrnul(pPart, '_');
 			stripper_game.path_format(path, sizeof(path), "%s/%s/maps/%.*s.cfg",
 				stripper_game.game_path, stripper_game.stripper_cfg_path, pPart - map, map);
-			fp = fopen(path, "rt");
 
-			if (fp)
+			if (std::filesystem::exists(path))
 			{
-				fclose(fp);
 				g_Stripper.ApplyFileFilter(path);
 			}
 		}
@@ -91,11 +87,9 @@ parse_map(const char* map, const char* entities)
 	{
 		stripper_game.path_format(path, sizeof(path), "%s/%s/maps/%s.cfg",
 			stripper_game.game_path, stripper_game.stripper_cfg_path, map);
-		fp = fopen(path, "rt");
 
-		if (fp)
+		if (std::filesystem::exists(path))
 		{
-			fclose(fp);
 			g_Stripper.ApplyFileFilter(path);
 		}
 	}
