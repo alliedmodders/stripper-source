@@ -22,6 +22,7 @@ struct stripper_game_t
     void (*path_format)(char* buffer, size_t maxlength, const char* fmt, ...);
     void (*get_map_name)(char* buffer, size_t maxlen);
     bool (*should_disable_jit)();
+    bool (*map_config_exact_match)();
 };
 
 struct stripper_core_t

@@ -36,6 +36,7 @@ static IVEngineServer *engine = NULL;
 static IServerGameDLL *server = NULL;
 static IServerGameClients* clients = NULL;
 static bool disable_jit = false;
+static bool map_exact_match = false;
 static std::string g_mapname;
 static stripper_core_t stripper_core;
 static char game_path[256];
@@ -151,6 +152,11 @@ bool should_disable_jit()
     return disable_jit;
 }
 
+bool map_config_exact_match()
+{
+    return map_exact_match;
+}
+
 static stripper_game_t stripper_game =
 {
     NULL,
@@ -159,7 +165,8 @@ static stripper_game_t stripper_game =
     log_message,
     path_format,
     get_map_name,
-    should_disable_jit
+    should_disable_jit,
+    map_config_exact_match
 };
 
 ConVar cvar_stripper_cfg_path("stripper_cfg_path", "addons/stripper", FCVAR_NONE, "Stripper Config Path");
@@ -172,6 +179,8 @@ ConVar stripper_lowercase("stripper_file_lowercase", "0", FCVAR_NONE, "Load stri
 
 ConVar stripper_jit_disable("stripper_jit_disable", "0", FCVAR_NONE, "Disable JIT compilation for Regex patterns in Stripper (set via command line)");
 
+ConVar stripper_exact_match("stripper_exact_match", "0", FCVAR_NONE, "Load map configs only on an exact match of the map name (set via command line)");
+
 #if SOURCE_ENGINE >= SE_ORANGEBOX
 void stripper_cfg_path_changed(IConVar *var, const char *pOldValue, float flOldValue)
 #else
@@ -180,7 +189,6 @@ void stripper_cfg_path_changed(ConVar *var, const char *pOldValue)
 {
     strncpy(stripper_cfg_path, cvar_stripper_cfg_path.GetString(), sizeof(stripper_cfg_path));
 }
-
 
 bool
 StripperPlugin::Load(PluginId id, ISmmAPI *ismm, char *error, size_t maxlen, bool late)
@@ -246,6 +254,20 @@ StripperPlugin::Load(PluginId id, ISmmAPI *ismm, char *error, size_t maxlen, boo
     if (jit_disable_value != NULL && jit_disable_value[0] != '\0')
     {
         disable_jit = strcmp(jit_disable_value, "1") == 0;
+    }
+
+    // This is evaluated on plugin load since server.cfg is executed after the level init handler.
+    // And I made it so you cannot change it afterward since if you change it in server.cfg, the
+    // change is not reflected on the next map as the cvar change callback is triggered after
+    // server.cfg gets executed so it gets messy.
+#if SOURCE_ENGINE==SE_DARKMESSIAH
+    const char* exact_match_value = (cvar == NULL) ? NULL : cvar->GetCommandLineValue("+stripper_exact_match");
+#else
+    const char* exact_match_value = CommandLine()->ParmValue("+stripper_exact_match");
+#endif
+    if (exact_match_value != NULL && exact_match_value[0] != '\0')
+    {
+        map_exact_match = strcmp(exact_match_value, "1") == 0;
     }
 
 #if defined __linux__
